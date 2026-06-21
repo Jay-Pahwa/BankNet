@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Application Form</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0f0f1a; color: white; }
+        .navbar {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .navbar h1 { color: #e94560; font-size: 1.5rem; }
+        .back-btn {
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+            color: white; padding: 8px 20px; border-radius: 8px; cursor: pointer;
+        }
+        .main { padding: 40px; max-width: 900px; margin: 0 auto; }
+        .form-header {
+            background: rgba(233,69,96,0.1); border: 1px solid rgba(233,69,96,0.3);
+            border-radius: 15px; padding: 25px; margin-bottom: 30px; text-align: center;
+        }
+        .form-header h2 { color: #e94560; font-size: 1.5rem; margin-bottom: 5px; }
+        .form-header p { color: rgba(255,255,255,0.5); font-size: 0.85rem; }
+        .section {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px; padding: 25px; margin-bottom: 25px;
+        }
+        .section-title {
+            color: #e94560; font-size: 1rem; font-weight: 600;
+            margin-bottom: 20px; padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        .form-group.full { grid-column: 1 / -1; }
+        label { color: rgba(255,255,255,0.7); font-size: 0.85rem; }
+        label span { color: #e94560; }
+        input, select, textarea {
+            padding: 12px 15px; background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15); border-radius: 8px;
+            color: white; font-size: 0.9rem; outline: none; transition: all 0.3s;
+        }
+        input:focus, select:focus, textarea:focus { border-color: #e94560; }
+        input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.3); }
+        select option { background: #1a1a2e; }
+        textarea { resize: vertical; min-height: 80px; }
+        .eligibility-box {
+            background: rgba(30,144,255,0.1); border: 1px solid rgba(30,144,255,0.3);
+            border-radius: 10px; padding: 15px; margin-bottom: 20px;
+        }
+        .eligibility-box h4 { color: #1e90ff; margin-bottom: 10px; }
+        .elig-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+        .elig-item { text-align: center; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 8px; }
+        .elig-item .val { font-size: 1.2rem; font-weight: bold; color: #e94560; }
+        .elig-item .lbl { font-size: 0.75rem; color: rgba(255,255,255,0.5); }
+        .declaration {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px; padding: 20px; font-size: 0.82rem;
+            color: rgba(255,255,255,0.5); line-height: 1.8;
+        }
+        .checkbox-row { display: flex; align-items: flex-start; gap: 12px; margin-top: 15px; }
+        .checkbox-row input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; }
+        .checkbox-row label { color: rgba(255,255,255,0.7); font-size: 0.85rem; }
+        .submit-btn {
+            width: 100%; padding: 16px; background: linear-gradient(135deg, #e94560, #c62a47);
+            border: none; border-radius: 12px; color: white; font-size: 1.1rem;
+            font-weight: 600; cursor: pointer; transition: all 0.3s; margin-top: 10px;
+        }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(233,69,96,0.4); }
+        .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .error-msg { color: #e94560; text-align: center; margin-top: 15px; display: none; }
+        .success-msg {
+            background: rgba(0,255,127,0.1); border: 1px solid #00ff7f;
+            color: #00ff7f; padding: 20px; border-radius: 10px;
+            text-align: center; margin-top: 15px; display: none;
+        }
+        .ref-number { font-size: 1.2rem; font-weight: bold; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🏦 LoanApp</h1>
+        <button class="back-btn" onclick="window.location.href='user-dashboard.html'">← Back to Dashboard</button>
+    </div>
+
+    <div class="main">
+        <div class="form-header">
+            <h2>📄 Official Loan Application Form</h2>
+            <p>Please fill all details carefully. This is a legally binding document.</p>
+            <p style="margin-top:5px; color:#e94560;">Application ID will be generated upon submission</p>
+        </div>
+
+        <!-- Eligibility Summary -->
+        <div class="eligibility-box">
+            <h4>🛡️ Your Loan Eligibility</h4>
+            <div class="elig-grid">
+                <div class="elig-item">
+                    <div class="val" id="eligScore">--</div>
+                    <div class="lbl">Trust Score</div>
+                </div>
+                <div class="elig-item">
+                    <div class="val" id="eligStatus">--</div>
+                    <div class="lbl">Status</div>
+                </div>
+                <div class="elig-item">
+                    <div class="val" id="eligMax">--</div>
+                    <div class="lbl">Max Eligible</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 1: Personal Details -->
+        <div class="section">
+            <div class="section-title">👤 Section 1: Personal Information</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Full Name <span>*</span></label>
+                    <input type="text" id="fullName" placeholder="As per Aadhaar card" />
+                </div>
+                <div class="form-group">
+                    <label>Date of Birth <span>*</span></label>
+                    <input type="date" id="dob" />
+                </div>
+                <div class="form-group">
+                    <label>Gender <span>*</span></label>
+                    <select id="gender">
+                        <option value="">Select Gender</option>
+                        <option>Male</option>
+                        <option>Female</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Marital Status</label>
+                    <select id="marital">
+                        <option value="">Select</option>
+                        <option>Single</option>
+                        <option>Married</option>
+                        <option>Divorced</option>
+                        <option>Widowed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Aadhaar Number <span>*</span></label>
+                    <input type="text" id="aadhaar" placeholder="XXXX XXXX XXXX" maxlength="14" />
+                </div>
+                <div class="form-group">
+                    <label>PAN Number <span>*</span></label>
+                    <input type="text" id="pan" placeholder="ABCDE1234F" maxlength="10" />
+                </div>
+                <div class="form-group">
+                    <label>Mobile Number <span>*</span></label>
+                    <input type="tel" id="mobile" placeholder="+91 XXXXX XXXXX" />
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="emailField" readonly />
+                </div>
+                <div class="form-group full">
+                    <label>Permanent Address <span>*</span></label>
+                    <textarea id="address" placeholder="House No, Street, City, State, PIN"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Employment & Financial -->
+        <div class="section">
+            <div class="section-title">💼 Section 2: Employment & Financial Details</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Employment Type <span>*</span></label>
+                    <select id="employment">
+                        <option value="">Select</option>
+                        <option>Salaried - Government</option>
+                        <option>Salaried - Private</option>
+                        <option>Self Employed</option>
+                        <option>Business Owner</option>
+                        <option>Student</option>
+                        <option>Retired</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Monthly Income (₹) <span>*</span></label>
+                    <input type="number" id="income" placeholder="Net monthly income" />
+                </div>
+                <div class="form-group">
+                    <label>Employer / Company Name</label>
+                    <input type="text" id="employer" placeholder="Name of employer/business" />
+                </div>
+                <div class="form-group">
+                    <label>Years of Employment</label>
+                    <input type="number" id="yearsEmp" placeholder="Years" min="0" />
+                </div>
+                <div class="form-group">
+                    <label>Existing EMIs per month (₹)</label>
+                    <input type="number" id="existingEmi" placeholder="0 if none" />
+                </div>
+                <div class="form-group">
+                    <label>Credit Score (if known)</label>
+                    <input type="number" id="creditScore" placeholder="300-900" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: Loan Details -->
+        <div class="section">
+            <div class="section-title">🏦 Section 3: Loan Requirements</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Loan Scheme <span>*</span></label>
+                    <select id="schemeSelect"></select>
+                </div>
+                <div class="form-group">
+                    <label>Loan Amount Required (₹) <span>*</span></label>
+                    <input type="number" id="loanAmount" placeholder="Enter amount" oninput="calculateEMI()" />
+                </div>
+                <div class="form-group">
+                    <label>Loan Purpose <span>*</span></label>
+                    <select id="purpose">
+                        <option value="">Select Purpose</option>
+                        <option>Home Purchase</option>
+                        <option>Home Construction</option>
+                        <option>Education - Domestic</option>
+                        <option>Education - Abroad</option>
+                        <option>Business Expansion</option>
+                        <option>Medical Emergency</option>
+                        <option>Wedding</option>
+                        <option>Travel</option>
+                        <option>Debt Consolidation</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Repayment Tenure</label>
+                    <select id="tenure">
+                        <option value="12">12 months (1 year)</option>
+                        <option value="24">24 months (2 years)</option>
+                        <option value="36">36 months (3 years)</option>
+                        <option value="60">60 months (5 years)</option>
+                    </select>
+                </div>
+                <div class="form-group full">
+                    <label>Brief Description of Loan Purpose</label>
+                    <textarea id="description" placeholder="Briefly describe why you need this loan..."></textarea>
+                </div>
+            </div>
+
+            <!-- EMI Calculator -->
+            <div style="background: rgba(233,69,96,0.08); border: 1px solid rgba(233,69,96,0.2); border-radius: 10px; padding: 15px; margin-top: 20px;">
+                <h4 style="color:#e94560; margin-bottom:12px;">📊 EMI Calculator</h4>
+                <div style="display:grid; grid-template-columns: repeat(3,1fr); gap:15px; text-align:center;">
+                    <div>
+                        <div style="font-size:1.3rem; font-weight:bold; color:white;" id="emiAmount">₹0</div>
+                        <div style="font-size:0.75rem; color:rgba(255,255,255,0.5);">Monthly EMI</div>
+                    </div>
+                    <div>
+                        <div style="font-size:1.3rem; font-weight:bold; color:#00ff7f;" id="totalInterest">₹0</div>
+                        <div style="font-size:0.75rem; color:rgba(255,255,255,0.5);">Total Interest</div>
+                    </div>
+                    <div>
+                        <div style="font-size:1.3rem; font-weight:bold; color:#1e90ff;" id="totalPayable">₹0</div>
+                        <div style="font-size:0.75rem; color:rgba(255,255,255,0.5);">Total Payable</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 4: Declaration -->
+      <!-- Section 4: Terms & Conditions -->
+<div class="section">
+    <div class="section-title">📜 Section 4: Terms & Conditions</div>
+    <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:20px; max-height:200px; overflow-y:auto; font-size:0.8rem; color:rgba(255,255,255,0.5); line-height:1.8;">
+        <strong style="color:rgba(255,255,255,0.7)">1. Loan Eligibility:</strong> The applicant must be an Indian citizen between 18-65 years of age with a valid Aadhaar and PAN card. The bank reserves the right to approve or reject applications based on internal credit assessment criteria.<br><br>
+        <strong style="color:rgba(255,255,255,0.7)">2. Interest Rates:</strong> Interest rates are subject to change at the bank's discretion based on RBI guidelines and market conditions. The applicable rate will be communicated in the sanction letter.<br><br>
+        <strong style="color:rgba(255,255,255,0.7)">3. Repayment:</strong> EMIs must be paid on or before the due date each month. Late payments will attract a penal interest of 2% per annum over the applicable rate and will negatively affect your Trust Score.<br><br>
+        <strong style="color:rgba(255,255,255,0.7)">4. Early Repayment:</strong> Pre-payment of the loan is permitted after 6 months from disbursement. Partial pre-payment is allowed at any time and will improve your Trust Score by 5 points per payment.<br><br>
+        <strong style="color:rgba(255,255,255,0.7)">5. Trust Score System:</strong> Your Trust Score is used to determine loan eligibility and limits. Actions that improve the score include timely repayments and early payments. Defaults and rejections will reduce the score.<br><br>
+        <strong style="color:rgba(255,255,255,0.7)">6. Documentation:</strong> The bank may request additional documents at any stage of loan processing. Failure to provide requested documents may result in rejection of the application.<br><br>
+        <strong style="color:rgba(255,255,255,0.7)">7. Privacy Policy:</strong> All personal information provided in this application will be used solely for loan processing and credit assessment purposes and will not be shared with third parties except as required by law.<br><br>
+        <strong style="color:rgba(255,255,255,0.7)">8. Legal Action:</strong> In the event of default, the bank reserves the right to initiate legal proceedings under the Recovery of Debts and Bankruptcy Act and report the default to credit bureaus.<br><br>
+        <strong style="color:rgba(255,255,255,0.7)">9. Governing Law:</strong> This loan agreement shall be governed by the laws of India and disputes shall be subject to the jurisdiction of courts in the bank's registered location.<br><br>
+        <strong style="color:rgba(255,255,255,0.7)">10. Amendments:</strong> The bank reserves the right to amend these terms and conditions at any time. Notice of amendments will be communicated through the registered email address.
+    </div>
+
+    <div style="margin-top:20px;">
+        <p style="color:rgba(255,255,255,0.6); font-size:0.85rem; margin-bottom:15px; font-weight:600;">📋 Declaration</p>
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:15px; font-size:0.78rem; color:rgba(255,255,255,0.45); line-height:1.8; margin-bottom:15px;">
+            I/We hereby declare that the information provided in this application is true, complete and correct to the best of my/our knowledge and belief. I/We understand that any false or misleading information may result in rejection of the application and/or legal action. I/We authorize the bank to verify the information provided and to obtain credit information from credit bureaus.
+        </div>
+        <div class="checkbox-row">
+            <input type="checkbox" id="declare1" />
+            <label for="declare1">I declare that all information provided is accurate, complete and correct.</label>
+        </div>
+        <div class="checkbox-row">
+            <input type="checkbox" id="declare2" />
+            <label for="declare2">I have read, understood and agree to the Terms & Conditions stated above.</label>
+        </div>
+        <div class="checkbox-row">
+            <input type="checkbox" id="declare3" />
+            <label for="declare3">I authorize the bank to verify my details and obtain credit information from bureaus.</label>
+        </div>
+        <div class="checkbox-row">
+            <input type="checkbox" id="declare4" />
+            <label for="declare4">I understand this application does not guarantee loan approval and the bank's decision is final.</label>
+        </div>
+    </div>
+
+<button class="submit-btn" onclick="submitApplication()" id="submitBtn">
+            📤 Submit Official Loan Application
+        </button>
+        <div class="error-msg" id="errorMsg"></div>
+        <div class="success-msg" id="successMsg">
+            ✅ Application Submitted Successfully!
+            <div class="ref-number" id="refNumber"></div>
+            <div style="font-size:0.85rem; margin-top:10px; color:rgba(255,255,255,0.6);">Your application is under review. You will be notified once processed.</div>
+            <button style="margin-top:15px; padding:10px 25px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); border-radius:8px; color:white; cursor:pointer;" onclick="window.location.href='user-dashboard.html'">← Back to Dashboard</button>
+        </div>
+
+</div>
+
+    <script>
+        const userId = localStorage.getItem('userId');
+        const email = localStorage.getItem('email');
+        if (!userId) window.location.href = 'login.html';
+
+        document.getElementById('emailField').value = email;
+
+        async function loadData() {
+            // Load schemes
+            const res = await fetch('http://localhost:8083/api/loans/schemes');
+            const schemes = await res.json();
+            const select = document.getElementById('schemeSelect');
+            select.innerHTML = schemes.map(s =>
+                `<option value="${s.schemeId}" data-rate="${s.interestRate}">${s.schemeName} — ${s.interestRate}% p.a. — Max ₹${Number(s.maxAmount).toLocaleString()}</option>`
+            ).join('');
+
+            // Load eligibility
+            const dash = await fetch(`http://localhost:8083/api/loans/dashboard/${userId}`);
+            const data = await dash.json();
+            const score = data.trustScore || 0;
+            document.getElementById('eligScore').textContent = score;
+
+            let status = 'Reliable', max = '₹50,000';
+            if (score >= 80) { status = 'Premium'; max = '₹10,00,000'; }
+            else if (score >= 60) { status = 'Trusted'; max = '₹5,00,000'; }
+            else if (score < 40) { status = 'Blocked'; max = 'Not Eligible'; }
+
+            document.getElementById('eligStatus').textContent = status;
+            document.getElementById('eligMax').textContent = max;
+        }
+
+        function calculateEMI() {
+            const amount = parseFloat(document.getElementById('loanAmount').value) || 0;
+            const tenure = parseInt(document.getElementById('tenure').value) || 12;
+            const selectedOption = document.getElementById('schemeSelect').selectedOptions[0];
+            const rate = parseFloat(selectedOption?.dataset.rate || 12);
+
+            const monthlyRate = rate / 100 / 12;
+            let emi = 0;
+            if (monthlyRate > 0) {
+                emi = amount * monthlyRate * Math.pow(1 + monthlyRate, tenure) / (Math.pow(1 + monthlyRate, tenure) - 1);
+            } else {
+                emi = amount / tenure;
+            }
+
+            const totalPayable = emi * tenure;
+            const totalInterest = totalPayable - amount;
+
+            document.getElementById('emiAmount').textContent = '₹' + Math.round(emi).toLocaleString();
+            document.getElementById('totalInterest').textContent = '₹' + Math.round(totalInterest).toLocaleString();
+            document.getElementById('totalPayable').textContent = '₹' + Math.round(totalPayable).toLocaleString();
+        }
+
+        document.getElementById('schemeSelect').addEventListener('change', calculateEMI);
+        document.getElementById('tenure').addEventListener('change', calculateEMI);
+
+        // Aadhaar formatting
+        document.getElementById('aadhaar').addEventListener('input', function() {
+            let val = this.value.replace(/\D/g, '').substring(0, 12);
+            this.value = val.replace(/(\d{4})(?=\d)/g, '$1 ');
+        });
+
+        // PAN uppercase
+        document.getElementById('pan').addEventListener('input', function() {
+            this.value = this.value.toUpperCase();
+        });
+
+        async function submitApplication() {
+            const errorDiv = document.getElementById('errorMsg');
+            errorDiv.style.display = 'none';
+
+            // Validate required fields
+            const required = [
+                { id: 'fullName', label: 'Full Name' },
+                { id: 'dob', label: 'Date of Birth' },
+                { id: 'gender', label: 'Gender' },
+                { id: 'aadhaar', label: 'Aadhaar Number' },
+                { id: 'pan', label: 'PAN Number' },
+                { id: 'mobile', label: 'Mobile Number' },
+                { id: 'address', label: 'Address' },
+                { id: 'employment', label: 'Employment Type' },
+                { id: 'income', label: 'Monthly Income' },
+                { id: 'loanAmount', label: 'Loan Amount' },
+                { id: 'purpose', label: 'Loan Purpose' }
+            ];
+
+            for (let field of required) {
+                if (!document.getElementById(field.id).value) {
+                    errorDiv.style.display = 'block';
+                    errorDiv.textContent = `Please fill in: ${field.label}`;
+                    return;
+                }
+            }
+
+            // Age validation
+            const dob = new Date(document.getElementById('dob').value);
+            const age = Math.floor((new Date() - dob) / (365.25 * 24 * 60 * 60 * 1000));
+            if (age < 18 || age > 65) {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = 'Applicant age must be between 18 and 65 years.';
+                return;
+            }
+
+            // Aadhaar validation
+            const aadhaar = document.getElementById('aadhaar').value.replace(/\s/g, '');
+            if (aadhaar.length !== 12) {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = 'Please enter a valid 12-digit Aadhaar number.';
+                return;
+            }
+
+            // PAN validation
+            const pan = document.getElementById('pan').value;
+            if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(pan)) {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = 'Please enter a valid PAN number (e.g. ABCDE1234F).';
+                return;
+            }
+
+            // Declaration checkboxes
+            if (!document.getElementById('declare1').checked ||
+    !document.getElementById('declare2').checked ||
+    !document.getElementById('declare3').checked ||
+    !document.getElementById('declare4').checked) {
+    errorDiv.style.display = 'block';
+    errorDiv.textContent = 'Please accept all declaration checkboxes to proceed.';
+    return;
+}
+
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('submitBtn').textContent = 'Submitting...';
+
+            try {
+                const res = await fetch('http://localhost:8083/api/loans/apply', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        userId: parseInt(userId),
+                        loanAmount: parseFloat(document.getElementById('loanAmount').value),
+                        schemeId: parseInt(document.getElementById('schemeSelect').value)
+                    })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    document.getElementById('submitBtn').style.display = 'none';
+                    document.getElementById('successMsg').style.display = 'block';
+                    document.getElementById('refNumber').textContent = `Reference No: APP-${data.applicationId}-2025`;
+                } else {
+                    const msg = await res.text();
+                    errorDiv.style.display = 'block';
+                    errorDiv.textContent = msg;
+                    document.getElementById('submitBtn').disabled = false;
+                    document.getElementById('submitBtn').textContent = '📤 Submit Official Loan Application';
+                }
+            } catch (err) {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = 'Server error. Please try again.';
+                document.getElementById('submitBtn').disabled = false;
+                document.getElementById('submitBtn').textContent = '📤 Submit Official Loan Application';
+            }
+        }
+
+        loadData();
+    </script>
+</body>
+</html>

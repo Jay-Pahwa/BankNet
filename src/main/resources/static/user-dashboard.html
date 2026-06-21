@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0f0f1a; color: white; }
+        .navbar {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .navbar h1 { color: #e94560; font-size: 1.5rem; }
+        .navbar .user-info { color: rgba(255,255,255,0.7); font-size: 0.9rem; }
+        .logout-btn {
+            background: rgba(233,69,96,0.2);
+            border: 1px solid #e94560;
+            color: #e94560;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .logout-btn:hover { background: #e94560; color: white; }
+        .main { padding: 30px; max-width: 1200px; margin: 0 auto; }
+        .grid { display: grid; grid-template-columns: 1fr 2fr; gap: 25px; margin-bottom: 25px; }
+        .card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 25px;
+        }
+        .card h2 { color: rgba(255,255,255,0.9); margin-bottom: 20px; font-size: 1.1rem; }
+        .trust-score-circle {
+            width: 150px; height: 150px;
+            border-radius: 50%;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 2.5rem; font-weight: bold;
+            border: 6px solid #e94560;
+            background: rgba(233,69,96,0.1);
+        }
+        .trust-score-circle span { font-size: 0.8rem; color: rgba(255,255,255,0.6); }
+        .trust-status {
+            text-align: center;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: inline-block;
+            margin: 0 auto;
+        }
+        .status-premium { background: rgba(255,215,0,0.2); color: gold; border: 1px solid gold; }
+        .status-trusted { background: rgba(0,255,127,0.2); color: #00ff7f; border: 1px solid #00ff7f; }
+        .status-reliable { background: rgba(30,144,255,0.2); color: #1e90ff; border: 1px solid #1e90ff; }
+        .score-bar-container { margin-top: 15px; }
+        .score-bar-bg { background: rgba(255,255,255,0.1); border-radius: 10px; height: 8px; }
+        .score-bar { height: 8px; border-radius: 10px; background: linear-gradient(90deg, #e94560, #ff6b6b); transition: width 1s; }
+        .apply-btn {
+            width: 100%; padding: 14px;
+            background: linear-gradient(135deg, #e94560, #c62a47);
+            border: none; border-radius: 10px;
+            color: white; font-size: 1rem; font-weight: 600;
+            cursor: pointer; transition: all 0.3s; margin-top: 15px;
+        }
+        .apply-btn:hover { transform: translateY(-2px); }
+        table { width: 100%; border-collapse: collapse; }
+        th { color: rgba(255,255,255,0.5); font-size: 0.8rem; text-align: left; padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        td { padding: 12px 10px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.9rem; }
+        .badge {
+            padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+        }
+        .badge-approved { background: rgba(0,255,127,0.2); color: #00ff7f; }
+        .badge-pending { background: rgba(255,165,0,0.2); color: orange; }
+        .badge-rejected { background: rgba(233,69,96,0.2); color: #e94560; }
+        .timeline-btn {
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+            color: white; padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;
+        }
+        .modal {
+            display: none; position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; background: rgba(0,0,0,0.8);
+            z-index: 1000; align-items: center; justify-content: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: #1a1a2e; border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px; padding: 30px; width: 700px; max-height: 80vh; overflow-y: auto;
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .close-btn { background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; }
+        .timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .timeline-item {
+            background: rgba(255,255,255,0.05); border-radius: 10px; padding: 12px; text-align: center;
+            border: 1px solid rgba(255,255,255,0.1); font-size: 0.8rem;
+        }
+        .timeline-item.paid { border-color: #00ff7f; background: rgba(0,255,127,0.1); }
+        .timeline-item.unpaid { border-color: rgba(255,255,255,0.1); }
+        .timeline-month { font-weight: bold; margin-bottom: 5px; color: rgba(255,255,255,0.8); }
+        .timeline-amount { color: #e94560; font-weight: 600; margin: 5px 0; }
+        .timeline-status { font-size: 0.7rem; }
+        .apply-modal-content {
+            background: #1a1a2e; border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px; padding: 30px; width: 500px;
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { color: rgba(255,255,255,0.7); font-size: 0.9rem; display: block; margin-bottom: 8px; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 12px; background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15); border-radius: 8px;
+            color: white; font-size: 0.9rem; outline: none;
+        }
+        .form-group select option { background: #1a1a2e; }
+        .info-box {
+            background: rgba(30,144,255,0.1); border: 1px solid rgba(30,144,255,0.3);
+            border-radius: 10px; padding: 15px; margin-bottom: 20px; font-size: 0.85rem;
+            color: rgba(255,255,255,0.7);
+        }
+    </style>
+</head>
+<body>
+   <div class="navbar">
+        <h1>🏦 LoanApp</h1>
+        <div style="display:flex; align-items:center; gap:20px;">
+            <a href="emi-calculator.html" style="color:rgba(255,255,255,0.6); text-decoration:none; font-size:0.85rem; transition:color 0.3s;" onmouseover="this.style.color='#e94560'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">📊 EMI Calculator</a>
+            <a href="interest-rates.html" style="color:rgba(255,255,255,0.6); text-decoration:none; font-size:0.85rem; transition:color 0.3s;" onmouseover="this.style.color='#e94560'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">📋 Interest Rates</a>
+            <span class="user-info" id="userEmail"></span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="grid">
+            <!-- Trust Score Card -->
+            <div class="card">
+                <h2>🛡️ Trust Score</h2>
+                <div class="trust-score-circle" id="scoreCircle">
+                    <div id="scoreValue">--</div>
+                    <span>/ 100</span>
+                </div>
+                <div style="text-align:center; margin-bottom:15px;">
+                    <span class="trust-status" id="trustStatus">Loading...</span>
+                </div>
+                <div class="score-bar-container">
+                    <div class="score-bar-bg">
+                        <div class="score-bar" id="scoreBar" style="width:0%"></div>
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-top:5px; font-size:0.75rem; color:rgba(255,255,255,0.4);">
+                    <span>0 - Blocked</span>
+                    <span>100 - Premium</span>
+                </div>
+                <button class="apply-btn" onclick="window.location.href='apply-loan.html'">+ Apply for Loan</button>
+<button class="apply-btn" style="background: linear-gradient(135deg, #1e90ff, #0066cc); margin-top:10px;" onclick="window.location.href='payments.html'">💳 Make Payment</button>
+            </div>
+
+            <!-- Loan Applications -->
+            <div class="card">
+                <h2>📋 My Loan Applications</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="applicationsTable">
+                        <tr><td colspan="5" style="text-align:center; color:rgba(255,255,255,0.3);">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timeline Modal -->
+    <div class="modal" id="timelineModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📅 Repayment Timeline</h2>
+                <button class="close-btn" onclick="closeTimeline()">✕</button>
+            </div>
+            <div class="timeline" id="timelineGrid"></div>
+        </div>
+    </div>
+
+    <!-- Apply Loan Modal -->
+    <div class="modal" id="applyModal">
+        <div class="apply-modal-content">
+            <div class="modal-header">
+                <h2>📝 Apply for Loan</h2>
+                <button class="close-btn" onclick="closeApplyModal()">✕</button>
+            </div>
+            <div class="info-box" id="eligibilityInfo">Checking eligibility...</div>
+            <div class="form-group">
+                <label>Loan Scheme</label>
+                <select id="schemeSelect"></select>
+            </div>
+            <div class="form-group">
+                <label>Loan Amount (₹)</label>
+                <input type="number" id="loanAmount" placeholder="Enter amount" />
+            </div>
+            <button class="apply-btn" onclick="submitApplication()">Submit Application</button>
+            <div class="error" id="applyError" style="color:#e94560; margin-top:10px; display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        const userId = localStorage.getItem('userId');
+        const email = localStorage.getItem('email');
+
+        if (!userId) window.location.href = 'login.html';
+        document.getElementById('userEmail').textContent = email;
+
+        async function loadDashboard() {
+            const res = await fetch(`http://localhost:8083/api/loans/dashboard/${userId}`);
+            const data = await res.json();
+
+            // Trust score
+            const score = data.trustScore || 0;
+            document.getElementById('scoreValue').textContent = score;
+            document.getElementById('scoreBar').style.width = score + '%';
+
+            const statusEl = document.getElementById('trustStatus');
+            const circleEl = document.getElementById('scoreCircle');
+            if (score >= 80) {
+                statusEl.textContent = '⭐ Premium';
+                statusEl.className = 'trust-status status-premium';
+                circleEl.style.borderColor = 'gold';
+            } else if (score >= 60) {
+                statusEl.textContent = '✅ Trusted';
+                statusEl.className = 'trust-status status-trusted';
+                circleEl.style.borderColor = '#00ff7f';
+            } else {
+                statusEl.textContent = '🔵 Reliable';
+                statusEl.className = 'trust-status status-reliable';
+                circleEl.style.borderColor = '#1e90ff';
+            }
+
+            // Applications table
+            const tbody = document.getElementById('applicationsTable');
+            if (!data.applications || data.applications.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:rgba(255,255,255,0.3);">No applications yet</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.applications.map(app => `
+                <tr>
+                    <td>#${app.applicationId}</td>
+                    <td>₹${Number(app.loanAmount).toLocaleString()}</td>
+                    <td>${app.applicationDate}</td>
+                    <td><span class="badge badge-${app.status}">${app.status}</span></td>
+                    <td>${app.status === 'approved' ? `<button class="timeline-btn" onclick="viewTimeline(${app.applicationId})">📅 Timeline</button>` : '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+async function viewTimeline(applicationId) {
+    try {
+        const loanRes = await fetch(`http://localhost:8083/api/loans/byloanid/${applicationId}`);
+        if (!loanRes.ok) { alert('Loan details not found'); return; }
+        const loan = await loanRes.json();
+        
+        const timelineRes = await fetch(`http://localhost:8083/api/loans/timeline/${loan.loanId}`);
+        if (!timelineRes.ok) { alert('Timeline not available'); return; }
+        const timeline = await timelineRes.json();
+
+        const grid = document.getElementById('timelineGrid');
+        grid.innerHTML = timeline.map(item => `
+            <div class="timeline-item ${item.paid ? 'paid' : 'unpaid'}">
+                <div class="timeline-month">Month ${item.month}</div>
+                <div class="timeline-amount">₹${Number(item.amount).toLocaleString()}</div>
+                <div>${item.dueDate}</div>
+                <div class="timeline-status">${item.paid ? '✅ Paid' : '⏳ Pending'}</div>
+                <div style="font-size:0.65rem; color:rgba(255,255,255,0.4); margin-top:3px;">Bal: ₹${Number(item.remainingBalance).toLocaleString()}</div>
+            </div>
+        `).join('');
+        document.getElementById('timelineModal').classList.add('active');
+    } catch(err) {
+        alert('Error loading timeline');
+    }
+}
+        async function openApplyModal() {
+            document.getElementById('applyModal').classList.add('active');
+            const res = await fetch('http://localhost:8083/api/loans/schemes');
+            const schemes = await res.json();
+            const select = document.getElementById('schemeSelect');
+            select.innerHTML = schemes.map(s => `<option value="${s.schemeId}">${s.schemeName} - ${s.interestRate}% - Max ₹${Number(s.maxAmount).toLocaleString()}</option>`).join('');
+
+            const score = parseInt(document.getElementById('scoreValue').textContent) || 0;
+            const infoEl = document.getElementById('eligibilityInfo');
+            if (score < 40) infoEl.innerHTML = ' You are not eligible for loans. Trust score too low.';
+            else if (score < 60) infoEl.innerHTML = ` Eligible. Max loan: <b>₹50,000</b> (Score: ${score})`;
+            else if (score < 80) infoEl.innerHTML = ` Eligible. Max loan: <b>₹5,00,000</b> (Score: ${score})`;
+            else infoEl.innerHTML = `⭐ Premium eligibility. Max loan: <b>₹10,00,000</b> (Score: ${score})`;
+        }
+
+        async function submitApplication() {
+            const loanAmount = document.getElementById('loanAmount').value;
+            const schemeId = document.getElementById('schemeSelect').value;
+            const errorDiv = document.getElementById('applyError');
+
+            try {
+                const res = await fetch('http://localhost:8083/api/loans/apply', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId: parseInt(userId), loanAmount: parseFloat(loanAmount), schemeId: parseInt(schemeId) })
+                });
+                if (res.ok) {
+                    closeApplyModal();
+                    loadDashboard();
+                    alert('Application submitted successfully!');
+                } else {
+                    const msg = await res.text();
+                    errorDiv.style.display = 'block';
+                    errorDiv.textContent = msg;
+                }
+            } catch (err) {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = 'Error submitting application';
+            }
+        }
+
+        function closeTimeline() { document.getElementById('timelineModal').classList.remove('active'); }
+        function closeApplyModal() { document.getElementById('applyModal').classList.remove('active'); }
+        function logout() { localStorage.clear(); window.location.href = 'login.html'; }
+
+        loadDashboard();
+    </script>
+</body>
+</html>

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0f0f1a; color: white; }
+        .navbar {
+            background: rgba(255,255,255,0.05); backdrop-filter: blur(10px);
+            padding: 15px 30px; display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1); position: sticky; top: 0; z-index: 100;
+        }
+        .navbar h1 { color: #e94560; font-size: 1.5rem; }
+        .nav-right { display: flex; align-items: center; gap: 15px; }
+        .admin-badge {
+            background: rgba(233,69,96,0.2); border: 1px solid #e94560;
+            color: #e94560; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem;
+        }
+        .logout-btn {
+            background: rgba(233,69,96,0.2); border: 1px solid #e94560;
+            color: #e94560; padding: 8px 20px; border-radius: 8px; cursor: pointer; transition: all 0.3s;
+        }
+        .logout-btn:hover { background: #e94560; color: white; }
+        .main { padding: 30px; max-width: 1400px; margin: 0 auto; }
+        .stats-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 15px; margin-bottom: 25px; }
+        .stat-card {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px; padding: 20px; text-align: center; transition: all 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-3px); border-color: rgba(233,69,96,0.3); }
+        .stat-number { font-size: 2rem; font-weight: bold; color: #e94560; }
+        .stat-label { color: rgba(255,255,255,0.5); font-size: 0.8rem; margin-top: 5px; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap; }
+        .tab {
+            padding: 10px 22px; border-radius: 10px; cursor: pointer;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.6); transition: all 0.3s; font-size: 0.9rem;
+        }
+        .tab.active { background: rgba(233,69,96,0.2); border-color: #e94560; color: #e94560; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .card {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px; padding: 25px; margin-bottom: 20px;
+        }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .card-header h2 { color: rgba(255,255,255,0.9); font-size: 1.1rem; }
+        .filter-row { display: flex; gap: 10px; flex-wrap: wrap; }
+        .filter-btn {
+            padding: 6px 16px; border-radius: 20px; cursor: pointer; font-size: 0.8rem;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.6); transition: all 0.3s;
+        }
+        .filter-btn.active { background: rgba(233,69,96,0.2); border-color: #e94560; color: #e94560; }
+        table { width: 100%; border-collapse: collapse; }
+        th { color: rgba(255,255,255,0.4); font-size: 0.78rem; text-align: left; padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); text-transform: uppercase; letter-spacing: 0.5px; }
+        td { padding: 14px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.88rem; }
+        tr:hover td { background: rgba(255,255,255,0.02); }
+        .badge { padding: 4px 12px; border-radius: 20px; font-size: 0.73rem; font-weight: 600; }
+        .badge-approved { background: rgba(0,255,127,0.15); color: #00ff7f; }
+        .badge-pending { background: rgba(255,165,0,0.15); color: orange; }
+        .badge-rejected { background: rgba(233,69,96,0.15); color: #e94560; }
+        .risk-strong { color: #00ff7f; font-size: 0.8rem; }
+        .risk-approve { color: #7fff00; font-size: 0.8rem; }
+        .risk-reject { color: #e94560; font-size: 0.8rem; }
+        .risk-review { color: orange; font-size: 0.8rem; }
+        .action-btn {
+            padding: 5px 12px; border-radius: 6px; cursor: pointer;
+            font-size: 0.78rem; font-weight: 600; border: none; margin-right: 4px; transition: all 0.3s;
+        }
+        .approve-btn { background: rgba(0,255,127,0.15); color: #00ff7f; border: 1px solid #00ff7f !important; }
+        .approve-btn:hover { background: #00ff7f; color: black; }
+        .reject-btn { background: rgba(233,69,96,0.15); color: #e94560; border: 1px solid #e94560 !important; }
+        .reject-btn:hover { background: #e94560; color: white; }
+        .score-pill { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; }
+        .search-bar {
+            padding: 9px 16px; background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15); border-radius: 8px;
+            color: white; outline: none; font-size: 0.88rem; width: 220px;
+        }
+        .search-bar::placeholder { color: rgba(255,255,255,0.3); }
+        .scheme-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 15px; }
+        .scheme-card {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px; padding: 20px; transition: all 0.3s;
+        }
+        .scheme-card:hover { border-color: rgba(233,69,96,0.4); }
+        .scheme-name { color: #e94560; font-weight: 600; font-size: 1rem; margin-bottom: 12px; }
+        .scheme-detail { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.83rem; }
+        .scheme-detail:last-child { border: none; }
+        .scheme-detail span:first-child { color: rgba(255,255,255,0.4); }
+        .scheme-detail span:last-child { color: white; font-weight: 500; }
+        .activity-item {
+            display: flex; align-items: center; gap: 15px;
+            padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .activity-icon { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+        .activity-icon.approve { background: rgba(0,255,127,0.15); }
+        .activity-icon.reject { background: rgba(233,69,96,0.15); }
+        .activity-info { flex: 1; }
+        .activity-info .title { font-size: 0.88rem; color: rgba(255,255,255,0.8); }
+        .activity-info .sub { font-size: 0.75rem; color: rgba(255,255,255,0.4); margin-top: 2px; }
+        .activity-date { font-size: 0.75rem; color: rgba(255,255,255,0.3); }
+        .empty-state { text-align: center; padding: 40px; color: rgba(255,255,255,0.3); }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🏦 LoanApp Admin</h1>
+        <div class="nav-right">
+            <span class="admin-badge">⚙️ Administrator</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="main">
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalApps">-</div>
+                <div class="stat-label">Total Applications</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="pendingApps" style="color:orange">-</div>
+                <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="approvedApps" style="color:#00ff7f">-</div>
+                <div class="stat-label">Approved</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="rejectedApps" style="color:#e94560">-</div>
+                <div class="stat-label">Rejected</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalUsers" style="color:#1e90ff">-</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('applications', this)">📋 Loan Applications</div>
+            <div class="tab" onclick="switchTab('users', this)">👥 Users & Trust Scores</div>
+            <div class="tab" onclick="switchTab('schemes', this)">🏦 Loan Schemes</div>
+            <div class="tab" onclick="switchTab('activity', this)">📜 Admin Activity Log</div>
+<div class="tab" onclick="switchTab('requests', this)">🆕 Access Requests <span id="pendingBadge" style="background:#e94560; color:white; border-radius:10px; padding:2px 7px; font-size:0.72rem; margin-left:5px;"></span></div>
+        </div>
+
+        <!-- Applications Tab -->
+        <div class="tab-content active" id="applications">
+            <div class="card">
+                <div class="card-header">
+                    <h2>📋 All Loan Applications <span style="font-size:0.78rem; color:rgba(255,255,255,0.3)">(with Risk Analysis)</span></h2>
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <input class="search-bar" placeholder="🔍 Search by email..." oninput="filterApps(this.value)" />
+                    </div>
+                </div>
+                <div class="filter-row" style="margin-bottom:15px;">
+                    <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+                    <button class="filter-btn" onclick="setFilter('pending', this)">⏳ Pending</button>
+                    <button class="filter-btn" onclick="setFilter('approved', this)">✅ Approved</button>
+                    <button class="filter-btn" onclick="setFilter('rejected', this)">❌ Rejected</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>App ID</th>
+                            <th>User</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Trust Score</th>
+                            <th>Risk Analysis</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="applicationsTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Users Tab -->
+        <div class="tab-content" id="users">
+            <div class="card">
+                <div class="card-header">
+                    <h2>👥 All Users & Trust Scores</h2>
+                    <input class="search-bar" placeholder="🔍 Search users..." oninput="filterUsers(this.value)" />
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User ID</th>
+                            <th>Email</th>
+                            <th>Trust Score</th>
+                            <th>Category</th>
+                            <th>Max Loan Eligible</th>
+                            <th>Last Updated</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Schemes Tab -->
+        <div class="tab-content" id="schemes">
+            <div class="card">
+                <h2 style="margin-bottom:20px;">🏦 Available Loan Schemes</h2>
+                <div class="scheme-grid" id="schemesGrid">Loading...</div>
+            </div>
+        </div>
+
+        <!-- Activity Tab -->
+        <div class="tab-content" id="activity">
+            <div class="card">
+                <h2 style="margin-bottom:20px;">📜 Admin Activity Log</h2>
+                <div id="activityList">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Access Requests Tab -->
+<div class="tab-content" id="requests">
+    <div class="card">
+        <div class="card-header">
+            <h2>🆕 Customer Access Requests</h2>
+            <div style="display:flex; gap:10px;">
+                <button class="filter-btn active" onclick="setReqFilter('all', this)">All</button>
+                <button class="filter-btn" onclick="setReqFilter('pending', this)">⏳ Pending</button>
+                <button class="filter-btn" onclick="setReqFilter('approved', this)">✅ Approved</button>
+                <button class="filter-btn" onclick="setReqFilter('rejected', this)">❌ Rejected</button>
+            </div>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Request ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Request Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="requestsTable">
+                <tr><td colspan="7"><div class="empty-state">Loading...</div></td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+    <script>
+        const adminId = localStorage.getItem('userId');
+        if (!adminId || localStorage.getItem('role') !== 'ADMIN') window.location.href = 'login.html';
+
+        let allApplications = [];
+        let allUsers = [];
+        let currentFilter = 'all';
+
+        async function loadApplications() {
+            const res = await fetch('http://localhost:8083/api/admin/applications');
+            allApplications = await res.json();
+
+            const total = allApplications.length;
+            const pending = allApplications.filter(d => d.application.status === 'pending').length;
+            const approved = allApplications.filter(d => d.application.status === 'approved').length;
+            const rejected = allApplications.filter(d => d.application.status === 'rejected').length;
+
+            document.getElementById('totalApps').textContent = total;
+            document.getElementById('pendingApps').textContent = pending;
+            document.getElementById('approvedApps').textContent = approved;
+            document.getElementById('rejectedApps').textContent = rejected;
+
+            renderAppsTable(allApplications);
+        }
+
+        function renderAppsTable(data) {
+            const tbody = document.getElementById('applicationsTable');
+            const filtered = currentFilter === 'all' ? data : data.filter(d => d.application.status === currentFilter);
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state">No applications found</div></td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => {
+                const app = item.application;
+                const score = item.trustScore ?? 'N/A';
+                const rec = item.recommendation || '';
+                let recClass = 'risk-review';
+                if (rec.includes('Strong')) recClass = 'risk-strong';
+                else if (rec.includes('Approve')) recClass = 'risk-approve';
+                else if (rec.includes('Reject')) recClass = 'risk-reject';
+
+                let scoreColor = '#1e90ff';
+                if (score >= 80) scoreColor = 'gold';
+                else if (score >= 60) scoreColor = '#00ff7f';
+                else if (score < 40) scoreColor = '#e94560';
+
+                const isPending = app.status === 'pending';
+                return `<tr>
+                    <td><b>#${app.applicationId}</b></td>
+                    <td>${item.email || 'N/A'}</td>
+                    <td><b>₹${Number(app.loanAmount).toLocaleString()}</b></td>
+                    <td>${app.applicationDate}</td>
+                    <td><span class="badge badge-${app.status}">${app.status}</span></td>
+                    <td><span class="score-pill" style="background:rgba(255,255,255,0.08); color:${scoreColor}">${score}</span></td>
+                    <td>
+                        <div class="${recClass}">🔍 ${rec}</div>
+                        <div style="font-size:0.72rem; color:rgba(255,255,255,0.3); margin-top:3px;">✅${item.previousApproved||0} prev approved &nbsp; ❌${item.previousRejected||0} rejected</div>
+                    </td>
+                    <td>${isPending
+                        ? `<button class="action-btn approve-btn" onclick="approve(${app.applicationId})">✅ Approve</button>
+                           <button class="action-btn reject-btn" onclick="reject(${app.applicationId})">❌ Reject</button>`
+                        : `<span style="color:rgba(255,255,255,0.25); font-size:0.8rem;">Processed</span>`}
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function setFilter(filter, btn) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderAppsTable(allApplications);
+        }
+
+        function filterApps(query) {
+            const filtered = allApplications.filter(d =>
+                (d.email || '').toLowerCase().includes(query.toLowerCase())
+            );
+            renderAppsTable(filtered);
+        }
+
+        async function loadUsers() {
+            const res = await fetch('http://localhost:8083/api/admin/users');
+            allUsers = await res.json();
+            document.getElementById('totalUsers').textContent = allUsers.length;
+            renderUsersTable(allUsers);
+        }
+
+        function renderUsersTable(users) {
+            const tbody = document.getElementById('usersTable');
+            if (users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state">No users found</div></td></tr>';
+                return;
+            }
+            tbody.innerHTML = users.map(u => {
+                const score = u.trustScore;
+                let category = 'Reliable', color = '#1e90ff', maxLoan = '₹50,000';
+                if (score === 'N/A') { category = 'Unrated'; color = 'gray'; maxLoan = 'N/A'; }
+                else if (score >= 80) { category = '⭐ Premium'; color = 'gold'; maxLoan = '₹10,00,000'; }
+                else if (score >= 60) { category = '✅ Trusted'; color = '#00ff7f'; maxLoan = '₹5,00,000'; }
+                else if (score < 40) { category = '❌ Blocked'; color = '#e94560'; maxLoan = 'Not Eligible'; }
+                return `<tr>
+                    <td>#${u.userId}</td>
+                    <td>${u.email}</td>
+                    <td><span class="score-pill" style="background:rgba(255,255,255,0.08); color:${color}">${score}</span></td>
+                    <td style="color:${color}">${category}</td>
+                    <td style="color:rgba(255,255,255,0.7)">${maxLoan}</td>
+                    <td style="color:rgba(255,255,255,0.4); font-size:0.82rem">${u.lastUpdated || 'N/A'}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function filterUsers(query) {
+            const filtered = allUsers.filter(u => u.email.toLowerCase().includes(query.toLowerCase()));
+            renderUsersTable(filtered);
+        }
+
+        async function loadSchemes() {
+            const res = await fetch('http://localhost:8083/api/loans/schemes');
+            const schemes = await res.json();
+            const grid = document.getElementById('schemesGrid');
+            grid.innerHTML = schemes.map(s => `
+                <div class="scheme-card">
+                    <div class="scheme-name">🏦 ${s.schemeName}</div>
+                    <div style="font-size:0.8rem; color:rgba(255,255,255,0.4); margin-bottom:12px;">${s.description}</div>
+                    <div class="scheme-detail"><span>Max Amount</span><span style="color:#e94560">₹${Number(s.maxAmount).toLocaleString()}</span></div>
+                    <div class="scheme-detail"><span>Interest Rate</span><span>${s.interestRate}% p.a.</span></div>
+                    <div class="scheme-detail"><span>Duration</span><span>${s.durationMonths} months</span></div>
+                    <div class="scheme-detail"><span>Monthly EMI (max)</span><span style="color:#00ff7f">₹${Math.round(Number(s.maxAmount) / s.durationMonths).toLocaleString()}</span></div>
+                </div>
+            `).join('');
+        }
+
+        async function loadActivity() {
+            const res = await fetch('http://localhost:8083/api/admin/applications');
+            const data = await res.json();
+            const processed = data.filter(d => d.application.status !== 'pending');
+
+            const list = document.getElementById('activityList');
+            if (processed.length === 0) {
+                list.innerHTML = '<div class="empty-state">No activity yet</div>';
+                return;
+            }
+
+            list.innerHTML = processed.map(item => {
+                const app = item.application;
+                const isApproved = app.status === 'approved';
+                return `
+                    <div class="activity-item">
+                        <div class="activity-icon ${isApproved ? 'approve' : 'reject'}">${isApproved ? '✅' : '❌'}</div>
+                        <div class="activity-info">
+                            <div class="title">Loan #${app.applicationId} — ${isApproved ? 'Approved' : 'Rejected'} for ${item.email || 'User'}</div>
+                            <div class="sub">Amount: ₹${Number(app.loanAmount).toLocaleString()} &nbsp;|&nbsp; Trust Score: ${item.trustScore ?? 'N/A'}</div>
+                        </div>
+                        <div class="activity-date">${app.applicationDate}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function approve(appId) {
+            if (!confirm('Approve this loan application?')) return;
+            const res = await fetch(`http://localhost:8083/api/admin/approve/${appId}?adminId=${adminId}`, { method: 'POST' });
+            if (res.ok) { alert('✅ Loan approved! Trust score updated +10.'); loadApplications(); }
+            else alert('Error approving loan');
+        }
+
+        async function reject(appId) {
+            if (!confirm('Reject this loan application?')) return;
+            const res = await fetch(`http://localhost:8083/api/admin/reject/${appId}?adminId=${adminId}`, { method: 'POST' });
+            if (res.ok) { alert('❌ Loan rejected. Trust score updated -5.'); loadApplications(); }
+            else alert('Error rejecting loan');
+        }
+
+       function switchTab(tab, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById(tab).classList.add('active');
+    if (tab === 'users') loadUsers();
+    else if (tab === 'schemes') loadSchemes();
+    else if (tab === 'activity') loadActivity();
+    else if (tab === 'requests') loadRequests();
+}
+
+        let allRequests = [];
+let currentReqFilter = 'all';
+
+async function loadRequests() {
+    const res = await fetch('http://localhost:8083/api/auth/admin/requests');
+    allRequests = await res.json();
+    const pending = allRequests.filter(r => r.status === 'pending').length;
+    document.getElementById('pendingBadge').textContent = pending > 0 ? pending : '';
+    renderRequests(allRequests);
+}
+
+function renderRequests(data) {
+    const filtered = currentReqFilter === 'all' ? data : data.filter(r => r.status === currentReqFilter);
+    const tbody = document.getElementById('requestsTable');
+    if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state">No requests found</div></td></tr>';
+        return;
+    }
+    tbody.innerHTML = filtered.map(r => `
+        <tr>
+            <td>#${r.requestId}</td>
+            <td>${r.fullName}</td>
+            <td>${r.email}</td>
+            <td>${r.phone || 'N/A'}</td>
+            <td>${r.requestDate}</td>
+            <td><span class="badge badge-${r.status === 'approved' ? 'approved' : r.status === 'rejected' ? 'rejected' : 'pending'}">${r.status}</span></td>
+            <td>${r.status === 'pending' ? `
+                <button class="action-btn approve-btn" onclick="approveRequest(${r.requestId})">✅ Approve</button>
+                <button class="action-btn reject-btn" onclick="rejectRequest(${r.requestId})">❌ Reject</button>
+            ` : '<span style="color:rgba(255,255,255,0.25); font-size:0.8rem;">Processed</span>'}</td>
+        </tr>
+    `).join('');
+}
+
+function setReqFilter(filter, btn) {
+    currentReqFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderRequests(allRequests);
+}
+
+async function approveRequest(requestId) {
+    if (!confirm('Approve this access request and create user account?')) return;
+    const res = await fetch(`http://localhost:8083/api/auth/admin/approve/${requestId}`, { method: 'POST' });
+    if (res.ok) { alert('✅ User approved! Account created with trust score 50.'); loadRequests(); loadUsers(); }
+    else alert('Error approving request');
+}
+
+async function rejectRequest(requestId) {
+    if (!confirm('Reject this access request?')) return;
+    const res = await fetch(`http://localhost:8083/api/auth/admin/reject/${requestId}`, { method: 'POST' });
+    if (res.ok) { alert('❌ Request rejected.'); loadRequests(); }
+    else alert('Error rejecting request');
+}
+
+        function logout() { localStorage.clear(); window.location.href = 'login.html'; }
+
+        loadApplications();
+        loadUsers();
+        loadRequests();
+    </script>
+</body>
+</html>

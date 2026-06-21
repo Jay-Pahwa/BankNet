@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Payments</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0f0f1a; color: white; }
+        .navbar {
+            background: rgba(255,255,255,0.05); backdrop-filter: blur(10px);
+            padding: 15px 30px; display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .navbar h1 { color: #e94560; font-size: 1.5rem; }
+        .back-btn {
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+            color: white; padding: 8px 20px; border-radius: 8px; cursor: pointer;
+        }
+        .main { padding: 30px; max-width: 1100px; margin: 0 auto; }
+        .card {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px; padding: 25px; margin-bottom: 25px;
+        }
+        .card h2 { margin-bottom: 20px; color: rgba(255,255,255,0.9); }
+        .loan-selector { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 25px; }
+        .loan-chip {
+            padding: 10px 20px; border-radius: 25px; cursor: pointer;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.6); transition: all 0.3s; font-size: 0.85rem;
+        }
+        .loan-chip.active { background: rgba(233,69,96,0.2); border-color: #e94560; color: #e94560; }
+        .stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 15px; margin-bottom: 25px; }
+        .stat {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px; padding: 18px; text-align: center;
+        }
+        .stat .val { font-size: 1.5rem; font-weight: bold; color: #e94560; }
+        .stat .lbl { font-size: 0.75rem; color: rgba(255,255,255,0.4); margin-top: 4px; }
+        .timeline-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 25px; }
+        .t-item {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px; padding: 15px; text-align: center; transition: all 0.3s;
+        }
+        .t-item.paid { border-color: #00ff7f; background: rgba(0,255,127,0.08); }
+        .t-item.current { border-color: #e94560; background: rgba(233,69,96,0.1); animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(233,69,96,0.4); } 50% { box-shadow: 0 0 0 8px rgba(233,69,96,0); } }
+        .t-month { font-weight: bold; font-size: 0.85rem; color: rgba(255,255,255,0.8); }
+        .t-amount { color: #e94560; font-weight: 600; font-size: 0.9rem; margin: 5px 0; }
+        .t-date { font-size: 0.72rem; color: rgba(255,255,255,0.4); }
+        .t-status { font-size: 0.72rem; margin-top: 5px; }
+        .t-bal { font-size: 0.68rem; color: rgba(255,255,255,0.3); margin-top: 3px; }
+        .pay-btn {
+            margin-top: 8px; padding: 5px 12px; background: #e94560; border: none;
+            border-radius: 6px; color: white; font-size: 0.75rem; cursor: pointer; width: 100%;
+        }
+        .pay-btn:hover { background: #c62a47; }
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;
+        }
+        .modal.active { display: flex; }
+        .modal-box {
+            background: #1a1a2e; border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px; padding: 35px; width: 450px;
+        }
+        .modal-box h3 { margin-bottom: 20px; color: #e94560; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; color: rgba(255,255,255,0.7); margin-bottom: 8px; font-size: 0.85rem; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 12px; background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; color: white; outline: none;
+        }
+        .modal-btns { display: flex; gap: 10px; margin-top: 20px; }
+        .confirm-btn {
+            flex: 1; padding: 12px; background: linear-gradient(135deg, #e94560, #c62a47);
+            border: none; border-radius: 8px; color: white; font-weight: 600; cursor: pointer;
+        }
+        .cancel-btn {
+            flex: 1; padding: 12px; background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: white; cursor: pointer;
+        }
+        .success-toast {
+            position: fixed; bottom: 30px; right: 30px;
+            background: rgba(0,255,127,0.9); color: black; padding: 15px 25px;
+            border-radius: 10px; font-weight: 600; display: none; z-index: 9999;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th { color: rgba(255,255,255,0.5); font-size: 0.8rem; text-align: left; padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        td { padding: 12px 10px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; }
+        .badge { padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; }
+        .badge-early { background: rgba(0,255,127,0.2); color: #00ff7f; }
+        .badge-normal { background: rgba(30,144,255,0.2); color: #1e90ff; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🏦 LoanApp — Payments</h1>
+        <button class="back-btn" onclick="window.location.href='user-dashboard.html'">← Dashboard</button>
+    </div>
+
+    <div class="main">
+        <div class="card">
+            <h2>💳 Select Loan</h2>
+            <div class="loan-selector" id="loanSelector">Loading loans...</div>
+        </div>
+
+        <div id="loanDetails" style="display:none">
+            <div class="stats-row">
+                <div class="stat">
+                    <div class="val" id="statTotal">₹0</div>
+                    <div class="lbl">Loan Amount</div>
+                </div>
+                <div class="stat">
+                    <div class="val" id="statPaid" style="color:#00ff7f">₹0</div>
+                    <div class="lbl">Total Paid</div>
+                </div>
+                <div class="stat">
+                    <div class="val" id="statRemaining" style="color:orange">₹0</div>
+                    <div class="lbl">Remaining</div>
+                </div>
+                <div class="stat">
+                    <div class="val" id="statEmi">₹0</div>
+                    <div class="lbl">Monthly EMI</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📅 Repayment Timeline</h2>
+                <div class="timeline-grid" id="timelineGrid"></div>
+            </div>
+
+            <div class="card">
+                <h2>📜 Payment History</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Payment #</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Type</th>
+                            <th>Trust Score Impact</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paymentHistory"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal" id="payModal">
+        <div class="modal-box">
+            <h3>💳 Make Payment</h3>
+            <div class="form-group">
+                <label>Month</label>
+                <input type="text" id="payMonth" readonly />
+            </div>
+            <div class="form-group">
+                <label>EMI Amount (₹)</label>
+                <input type="number" id="payAmount" placeholder="Enter amount" />
+            </div>
+            <div class="form-group">
+                <label>Payment Type</label>
+                <select id="payType">
+                    <option value="0">Regular Payment</option>
+                    <option value="1">Early Payment (+5 trust score bonus)</option>
+                </select>
+            </div>
+            <div style="background:rgba(255,255,255,0.05); border-radius:8px; padding:12px; font-size:0.82rem; color:rgba(255,255,255,0.5);">
+                💡 Early payments boost your trust score by 5 points!
+            </div>
+            <div class="modal-btns">
+                <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+                <button class="confirm-btn" onclick="confirmPayment()">✅ Confirm Payment</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="success-toast" id="toast"></div>
+
+    <script>
+       const userId = localStorage.getItem('userId');
+if (!userId) window.location.href = 'login.html';
+
+let currentLoanId = null;
+let allLoans = [];
+
+async function loadLoans() {
+    const res = await fetch(`http://localhost:8083/api/loans/dashboard/${userId}`);
+    const data = await res.json();
+    const approvedApps = data.applications.filter(a => a.status === 'approved');
+
+    if (approvedApps.length === 0) {
+        document.getElementById('loanSelector').innerHTML = '<p style="color:rgba(255,255,255,0.4)">No approved loans found.</p>';
+        return;
+    }
+
+    const selector = document.getElementById('loanSelector');
+    selector.innerHTML = '';
+
+    for (let app of approvedApps) {
+        const loanRes = await fetch(`http://localhost:8083/api/loans/byloanid/${app.applicationId}`);
+        if (loanRes.ok) {
+            const loan = await loanRes.json();
+            allLoans.push({ ...loan, appId: app.applicationId });
+            const chip = document.createElement('div');
+            chip.className = 'loan-chip';
+            chip.textContent = `App #${app.applicationId} — ₹${Number(loan.approvedAmount).toLocaleString()}`;
+            chip.dataset.loanId = loan.loanId;
+            chip.onclick = () => selectLoan(loan.loanId, chip);
+            selector.appendChild(chip);
+        }
+    }
+
+    if (allLoans.length > 0) {
+        const firstChip = selector.querySelector('.loan-chip');
+        firstChip.classList.add('active');
+        await loadLoanDetails(allLoans[0].loanId);
+        currentLoanId = allLoans[0].loanId;
+        document.getElementById('loanDetails').style.display = 'block';
+    }
+}
+
+async function selectLoan(loanId, chipEl) {
+    document.querySelectorAll('.loan-chip').forEach(c => c.classList.remove('active'));
+    chipEl.classList.add('active');
+    currentLoanId = loanId;
+    document.getElementById('loanDetails').style.display = 'block';
+    await loadLoanDetails(loanId);
+}
+
+async function loadLoanDetails(loanId) {
+    const [timelineRes, paymentsRes] = await Promise.all([
+        fetch(`http://localhost:8083/api/loans/timeline/${loanId}`),
+        fetch(`http://localhost:8083/api/loans/payments/${loanId}`)
+    ]);
+
+    const timeline = await timelineRes.json();
+    const payments = await paymentsRes.json();
+
+    const loan = allLoans.find(l => l.loanId === loanId);
+    const totalAmount = Number(loan?.approvedAmount || 0);
+    const totalPaid = payments.reduce((s, p) => s + Number(p.amount), 0);
+    const remaining = Math.max(0, totalAmount - totalPaid);
+    const emi = Math.round(totalAmount / 12);
+
+    document.getElementById('statTotal').textContent = '₹' + totalAmount.toLocaleString();
+    document.getElementById('statPaid').textContent = '₹' + Math.round(totalPaid).toLocaleString();
+    document.getElementById('statRemaining').textContent = '₹' + Math.round(remaining).toLocaleString();
+    document.getElementById('statEmi').textContent = '₹' + emi.toLocaleString();
+
+    const grid = document.getElementById('timelineGrid');
+    const today = new Date();
+    grid.innerHTML = timeline.map((item, i) => {
+        const dueDate = new Date(item.dueDate);
+        const isPaid = item.paid;
+        const isDue = !isPaid && i === payments.length;
+        return `
+            <div class="t-item ${isPaid ? 'paid' : isDue ? 'current' : ''}">
+                <div class="t-month">Month ${item.month}</div>
+                <div class="t-amount">₹${Number(item.amount).toLocaleString()}</div>
+                <div class="t-date">${item.dueDate}</div>
+                <div class="t-status">${isPaid ? '✅ Paid' : isDue ? '🔴 Due Now' : '⏳ Upcoming'}</div>
+                <div class="t-bal">Bal: ₹${Number(item.remainingBalance).toLocaleString()}</div>
+                ${!isPaid ? `<button class="pay-btn" onclick="openPayModal(${item.month}, ${item.amount})">Pay Now</button>` : ''}
+            </div>
+        `;
+    }).join('');
+
+    const tbody = document.getElementById('paymentHistory');
+    if (payments.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:rgba(255,255,255,0.3)">No payments yet</td></tr>';
+    } else {
+        tbody.innerHTML = payments.map((p, i) => `
+            <tr>
+                <td>#${i + 1}</td>
+                <td>${p.paymentDate}</td>
+                <td>₹${Number(p.amount).toLocaleString()}</td>
+                <td><span class="badge ${p.isEarly ? 'badge-early' : 'badge-normal'}">${p.isEarly ? '⚡ Early' : '✅ Regular'}</span></td>
+                <td style="color:${p.isEarly ? '#00ff7f' : '#1e90ff'}">${p.isEarly ? '+5 points' : '+2 points'}</td>
+            </tr>
+        `).join('');
+    }
+}
+
+function openPayModal(month, amount) {
+    currentMonth = month;
+    document.getElementById('payMonth').value = `Month ${month}`;
+    document.getElementById('payAmount').value = amount;
+    document.getElementById('payModal').classList.add('active');
+}
+
+function closeModal() {
+    document.getElementById('payModal').classList.remove('active');
+}
+
+async function confirmPayment() {
+    const amount = document.getElementById('payAmount').value;
+    const isEarly = document.getElementById('payType').value;
+
+    try {
+        const res = await fetch('http://localhost:8083/api/payments/make', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                loanId: currentLoanId,
+                amount: parseFloat(amount),
+                isEarly: parseInt(isEarly),
+                userId: parseInt(userId)
+            })
+        });
+
+        if (res.ok) {
+            closeModal();
+            const data = await res.json();
+            showToast(isEarly === '1'
+                ? `⚡ Early payment! Trust score: ${data.newTrustScore} (+${data.scoreBonus})`
+                : `✅ Payment done! Trust score: ${data.newTrustScore} (+${data.scoreBonus})`);
+            await loadLoanDetails(currentLoanId);
+        } else {
+            const msg = await res.text();
+            alert('Error: ' + msg);
+        }
+    } catch (err) {
+        alert('Server error');
+    }
+}
+
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    setTimeout(() => toast.style.display = 'none', 3500);
+}
+
+loadLoans();
+    </script>
+</body>
+</html>

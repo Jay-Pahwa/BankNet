@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LoanApp - Interest Rates</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0f0f1a; color: white; }
+        .navbar {
+            background: rgba(255,255,255,0.05); backdrop-filter: blur(10px);
+            padding: 15px 30px; display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .navbar h1 { color: #e94560; font-size: 1.5rem; }
+        .nav-links { display: flex; gap: 20px; }
+        .nav-links a {
+            color: rgba(255,255,255,0.7); text-decoration: none; font-size: 0.9rem; transition: color 0.3s;
+        }
+        .nav-links a:hover { color: #e94560; }
+        .hero {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 60px 30px; text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .hero h2 { font-size: 2rem; color: white; margin-bottom: 10px; }
+        .hero p { color: rgba(255,255,255,0.5); font-size: 1rem; }
+        .hero .updated { 
+            display: inline-block; margin-top: 15px;
+            background: rgba(233,69,96,0.15); border: 1px solid rgba(233,69,96,0.3);
+            color: #e94560; padding: 5px 15px; border-radius: 20px; font-size: 0.8rem;
+        }
+        .main { padding: 40px 30px; max-width: 1100px; margin: 0 auto; }
+        .section-title {
+            font-size: 1.3rem; font-weight: 600; color: #e94560;
+            margin-bottom: 20px; padding-bottom: 10px;
+            border-bottom: 2px solid rgba(233,69,96,0.3);
+        }
+        .card { 
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px; padding: 25px; margin-bottom: 30px;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        thead tr { background: #2C3E7A; }
+        th {
+            padding: 14px 16px; text-align: center; font-size: 0.85rem;
+            font-weight: 600; color: white; border: 1px solid rgba(255,255,255,0.2);
+        }
+        th.left { text-align: left; }
+        td {
+            padding: 13px 16px; text-align: center; font-size: 0.85rem;
+            border: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.85);
+        }
+        td.loan-type { text-align: left; font-weight: 600; color: white; }
+        tr:nth-child(even) td { background: rgba(255,255,255,0.03); }
+        tr:hover td { background: rgba(233,69,96,0.08); }
+        .rate { color: #e94560; font-weight: 600; }
+        .rate-range { color: #00ff7f; font-weight: 600; }
+        .na { color: rgba(255,255,255,0.2); }
+        .note-box {
+            background: rgba(30,144,255,0.08); border: 1px solid rgba(30,144,255,0.25);
+            border-radius: 10px; padding: 18px 20px; margin-top: 20px;
+        }
+        .note-box h4 { color: #1e90ff; margin-bottom: 10px; font-size: 0.95rem; }
+        .note-box ul { list-style: disc; padding-left: 20px; }
+        .note-box li { color: rgba(255,255,255,0.6); font-size: 0.82rem; margin-bottom: 6px; line-height: 1.5; }
+        .score-table { margin-top: 30px; }
+        .cta-box {
+            background: linear-gradient(135deg, rgba(233,69,96,0.15), rgba(198,42,71,0.1));
+            border: 1px solid rgba(233,69,96,0.3); border-radius: 15px;
+            padding: 30px; text-align: center; margin-top: 30px;
+        }
+        .cta-box h3 { font-size: 1.3rem; margin-bottom: 10px; }
+        .cta-box p { color: rgba(255,255,255,0.6); margin-bottom: 20px; font-size: 0.9rem; }
+        .cta-btn {
+            display: inline-block; padding: 12px 30px;
+            background: linear-gradient(135deg, #e94560, #c62a47);
+            border-radius: 10px; color: white; text-decoration: none;
+            font-weight: 600; margin: 0 8px; transition: all 0.3s;
+        }
+        .cta-btn:hover { transform: translateY(-2px); }
+        .cta-btn.secondary {
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+        }
+        .trust-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 15px; margin-top: 20px; }
+        .trust-item {
+            background: rgba(255,255,255,0.05); border-radius: 12px; padding: 18px; text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .trust-score { font-size: 1.4rem; font-weight: bold; margin-bottom: 5px; }
+        .trust-label { font-size: 0.78rem; color: rgba(255,255,255,0.5); margin-bottom: 8px; }
+        .trust-max { font-size: 0.9rem; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🏦 LoanApp Bank</h1>
+        <div class="nav-links">
+            <a href="login.html">Login</a>
+            <a href="request-access.html">Request Access</a>
+            <a href="emi-calculator.html">EMI Calculator</a>
+            <a href="interest-rates.html" style="color:#e94560">Interest Rates</a>
+        </div>
+    </div>
+
+    <div class="hero">
+        <h2>📊 Loan Interest Rates</h2>
+        <p>Transparent, competitive rates for all our loan products</p>
+        <span class="updated">Last Updated: April 2026</span>
+    </div>
+
+    <div class="main">
+
+        <!-- Home Loan Rates -->
+        <div class="card">
+            <div class="section-title">🏠 Home Loan Interest Rates</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th class="left">Loan Type</th>
+                        <th>Up to ₹25 Lakh</th>
+                        <th>₹25L to ₹75L</th>
+                        <th>₹75L to ₹1 Cr</th>
+                        <th>Above ₹1 Cr</th>
+                        <th>Max Tenure</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="loan-type">Salaried — Home Purchase</td>
+                        <td class="rate-range">7.50% - 8.00%</td>
+                        <td class="rate-range">7.75% - 8.25%</td>
+                        <td class="rate-range">8.00% - 8.50%</td>
+                        <td class="rate-range">8.25% - 9.00%</td>
+                        <td>240 months</td>
+                    </tr>
+                    <tr>
+                        <td class="loan-type">Self Employed — Home Purchase</td>
+                        <td class="rate-range">8.00% - 8.75%</td>
+                        <td class="rate-range">8.25% - 9.00%</td>
+                        <td class="rate-range">8.50% - 9.25%</td>
+                        <td class="rate-range">8.75% - 9.50%</td>
+                        <td>240 months</td>
+                    </tr>
+                    <tr>
+                        <td class="loan-type">Home Construction Loan</td>
+                        <td class="rate-range">7.75% - 8.25%</td>
+                        <td class="rate-range">8.00% - 8.50%</td>
+                        <td class="rate-range">8.25% - 8.75%</td>
+                        <td class="rate-range">8.50% - 9.25%</td>
+                        <td>240 months</td>
+                    </tr>
+                    <tr>
+                        <td class="loan-type">Home Renovation Loan</td>
+                        <td class="rate-range">8.50% - 9.50%</td>
+                        <td class="rate-range">8.75% - 9.75%</td>
+                        <td class="na">—</td>
+                        <td class="na">—</td>
+                        <td>120 months</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Education Loan Rates -->
+        <div class="card">
+            <div class="section-title">🎓 Education Loan Interest Rates</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th class="left">Loan Type</th>
+                        <th>Up to ₹4 Lakh</th>
+                        <th>₹4L to ₹7.5L</th>
+                        <th>₹7.5L to ₹20L</th>
+                        <th>Above ₹20L</th>
+                        <th>Max Tenure</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="loan-type">Domestic Studies</td>
+                        <td class="rate-range">9.00% - 10.00%</td>
+                        <td class="rate-range">9.00% - 10.50%</td>
+                        <td class="rate-range">9.50% - 11.00%</td>
+                        <td class="na">—</td>
+                        <td>84 months</td>
+                    </tr>
+                    <tr>
+                        <td class="loan-type">Studies Abroad</td>
+                        <td class="rate-range">9.50% - 10.50%</td>
+                        <td class="rate-range">9.50% - 11.00%</td>
+                        <td class="rate-range">10.00% - 11.50%</td>
+                        <td class="rate-range">10.50% - 12.00%</td>
+                        <td>84 months</td>
+                    </tr>
+                    <tr>
+                        <td class="loan-type">Vocational / Skill Courses</td>
+                        <td class="rate-range">10.50% - 12.00%</td>
+                        <td class="na">—</td>
+                        <td class="na">—</td>
+                        <td class="na">—</td>
+                        <td>36 months</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Personal Loan Rates -->
+        <div class="card">
+            <div class="section-title">💳 Personal Loan Interest Rates</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th class="left">Loan Type</th>
+                        <th>Up to ₹1 Lakh</th>
+                        <th>₹1L to ₹5L</th>
+                        <th>₹5L to ₹10L</th>
+                        <th>Processing Fee</th>
+                        <th>Max Tenure</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="loan-type">Salaried — Personal Loan</td>
+                        <td class="rate-range">12.50% - 14.00%</td>
+                        <td class="rate-range">12.00% - 13.50%</td>
+                        <td class="rate-range">11.50% - 13.00%</td>
+                        <td>1% - 2%</td>
+                        <td>60 months</td>
+                    </tr>
+                    <tr>
+                        <td class="loan-type">Self Employed — Personal Loan</td>
+                        <td class="rate-range">13.00% - 15.00%</td>
+                        <td class="rate-range">12.50% - 14.50%</td>
+                        <td class="rate-range">12.00% - 14.00%</td>
+                        <td>1.5% - 2.5%</td>
+                        <td>60 months</td>
+                    </tr>
+                    <tr>
+                        <td class="loan-type">Medical Emergency Loan</td>
+                        <td class="rate-range">11.00% - 13.00%</td>
+                        <td class="rate-range">10.50% - 12.50%</td>
+                        <td class="rate-range">10.00% - 12.00%</td>
+                        <td>0.5% - 1%</td>
+                        <td>48 months</td>
+                    </tr>
+                    <tr>
+                        <td class="loan-type">Wedding Loan</td>
+                        <td class="rate-range">13.00% - 15.00%</td>
+                        <td class="rate-range">12.50% - 14.50%</td>
+                        <td class="na">—</td>
+                        <td>2%</td>
+                        <td>60 months</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Trust Score Impact -->
+        <div class="card score-table">
+            <div class="section-title">🛡️ How Your Trust Score Affects Your Rate</div>
+            <p style="color:rgba(255,255,255,0.5); font-size:0.85rem; margin-bottom:20px;">
+                Our unique Trust Score system rewards loyal, timely-paying customers with better rates and higher loan limits.
+            </p>
+            <div class="trust-grid">
+                <div class="trust-item">
+                    <div class="trust-score" style="color:#e94560">0 - 39</div>
+                    <div class="trust-label">Blocked</div>
+                    <div class="trust-max" style="color:#e94560">Not Eligible</div>
+                    <div style="font-size:0.75rem; color:rgba(255,255,255,0.3); margin-top:5px;">Build repayment history</div>
+                </div>
+                <div class="trust-item">
+                    <div class="trust-score" style="color:#1e90ff">40 - 59</div>
+                    <div class="trust-label">Reliable</div>
+                    <div class="trust-max" style="color:#1e90ff">Max ₹50,000</div>
+                    <div style="font-size:0.75rem; color:rgba(255,255,255,0.3); margin-top:5px;">Standard rates apply</div>
+                </div>
+                <div class="trust-item">
+                    <div class="trust-score" style="color:#00ff7f">60 - 79</div>
+                    <div class="trust-label">Trusted</div>
+                    <div class="trust-max" style="color:#00ff7f">Max ₹5,00,000</div>
+                    <div style="font-size:0.75rem; color:rgba(255,255,255,0.3); margin-top:5px;">0.25% rate benefit</div>
+                </div>
+                <div class="trust-item">
+                    <div class="trust-score" style="color:gold">80 - 100</div>
+                    <div class="trust-label">Premium</div>
+                    <div class="trust-max" style="color:gold">Max ₹10,00,000</div>
+                    <div style="font-size:0.75rem; color:rgba(255,255,255,0.3); margin-top:5px;">0.50% rate benefit</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="note-box">
+            <h4>📌 Important Notes</h4>
+            <ul>
+                <li>All interest rates are per annum (p.a.) and subject to change based on RBI policy and market conditions.</li>
+                <li>Final rate offered depends on applicant's Trust Score, income, employment type, and loan amount.</li>
+                <li>Processing fees are non-refundable and charged at the time of loan disbursement.</li>
+                <li>Early repayment is allowed and will improve your Trust Score by 5 points per early payment.</li>
+                <li>Late payments will negatively impact your Trust Score and may result in penal interest.</li>
+                <li>Rates shown are indicative. Actual rates will be communicated in the loan sanction letter.</li>
+            </ul>
+        </div>
+
+        <!-- CTA -->
+        <div class="cta-box">
+            <h3>Ready to Apply?</h3>
+            <p>Check your eligibility and apply for a loan online in minutes.</p>
+            <a href="emi-calculator.html" class="cta-btn secondary">📊 Calculate EMI</a>
+            <a href="login.html" class="cta-btn">Apply Now →</a>
+        </div>
+
+    </div>
+</body>
+</html>
