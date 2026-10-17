@@ -1,4 +1,4 @@
-# 🏦 BankNet — Multi-Bank Loan Management & Aggregator Platform
+#  BankNet — Multi-Bank Loan Management & Aggregator Platform
 
 <p align="center">
   <img src="docs/screenshots/ss7_login.png" alt="BankNet Login" width="100%"/>
@@ -17,15 +17,15 @@
 
 ---
 
-## 📌 Problem Statement
+## Problem Statement
 
 Small regional cooperative banks in India often operate without any digital presence. Customers have no easy way to compare loan products, interest rates, or eligibility criteria across multiple banks. BankNet solves this by acting as a state-level aggregator — onboarding multiple banks under a single platform while preserving their individual operational independence.
 
 ---
 
-## ✨ Key Features
+##  Key Features
 
-### 🔐 Role-Based Architecture (3-Tier)
+###  Role-Based Architecture (3-Tier)
 - **Super Administrator** — State-level governance: registers banks, monitors system-wide analytics, manages emergency loans
 - **Bank Administrator** — Branch operations: approves/rejects loan applications, manages customers, views bank-scoped data
 - **Customer** — Full loan lifecycle: apply, track, repay, compare banks, access emergency loans
@@ -38,29 +38,29 @@ All roles enforced via **JWT-based authentication** with **RBI KYC-compliant** o
 - Directly gates loan eligibility: up to **₹10 lakh** for Premium customers (score ≥ 80)
 - Customers blocked from applying if score falls below threshold
 
-### ⚡ Emergency Micro-Loan Module
+###  Emergency Micro-Loan Module
 - Instant algorithmic disbursement for customers with trust score **≥ 60**
 - Loan range: **₹1K – ₹25K** at **2% flat rate**, 30-day repayment
 - 2-hour urgent routing for borderline applicants
 - Aadhaar-based verification with employment type validation
 
-### 🏦 Multi-Bank Aggregation
+###  Multi-Bank Aggregation
 - **5 registered banks** across Maharashtra (Pune, Nashik, Nagpur, Mumbai)
 - Public portal to **compare loan rates** across all banks side-by-side
 - Bank-wise rate cards with Home, Education, and Personal loan types
 
-### 📅 Loan & Repayment Management
+###  Loan & Repayment Management
 - **12-month amortisation timeline** per loan with month-wise EMI breakdown
 - EMI Calculator with real-time principal/interest split and year-wise schedule
 - Repayment tracking with Paid / Pending status per instalment
 
-### 🤖 AI-Assisted Risk Analyser
+###  AI-Assisted Risk Analyser
 - Bank admin dashboard includes AI risk analysis for loan applications
 - Helps admins make data-informed approve/reject decisions
 
 ---
 
-## 🖥️ Screenshots
+##  Screenshots
 
 ### Login & Public Portal
 <img src="docs/screenshots/ss7_login.png" alt="Login Page" width="100%"/>
@@ -85,7 +85,7 @@ All roles enforced via **JWT-based authentication** with **RBI KYC-compliant** o
 
 ---
 
-## 🏗️ System Architecture
+##  System Architecture
 
 ```
 ┌─────────────────────────────────────────────────────┐
@@ -116,7 +116,7 @@ All roles enforced via **JWT-based authentication** with **RBI KYC-compliant** o
 
 ---
 
-## 🗄️ Database Schema (13 Tables)
+##  Database Schema (13 Tables)
 
 | Table | Description |
 |-------|-------------|
@@ -136,7 +136,7 @@ All roles enforced via **JWT-based authentication** with **RBI KYC-compliant** o
 
 ---
 
-## 🔌 API Endpoints (20 Endpoints across 6 Controllers)
+##  API Endpoints (20 Endpoints across 6 Controllers)
 
 | Controller | Endpoints | Description |
 |------------|-----------|-------------|
@@ -149,7 +149,7 @@ All roles enforced via **JWT-based authentication** with **RBI KYC-compliant** o
 
 ---
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 | Layer | Technology |
 |-------|-----------|
@@ -162,7 +162,7 @@ All roles enforced via **JWT-based authentication** with **RBI KYC-compliant** o
 
 ---
 
-## 🚀 Getting Started
+##  Getting Started
 
 ### Prerequisites
 - Java 17+
@@ -202,7 +202,7 @@ http://localhost:8083/login.html
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 BankNet/
@@ -230,17 +230,3 @@ BankNet/
 
 ---
 
-## 👨‍💻 Author
-
-**Jay Pahwa**
-B.Tech CSE @ MIT World Peace University, Pune
-
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/jay-pahwa-8385442a3)
-[![GitHub](https://img.shields.io/badge/GitHub-100000?style=flat-square&logo=github&logoColor=white)](https://github.com/Jay-Pahwa)
-[![Gmail](https://img.shields.io/badge/Gmail-D14836?style=flat-square&logo=gmail&logoColor=white)](mailto:jayalpathakkar@gmail.com)
-
----
-
-## 📄 License
-
-This project is for academic and portfolio purposes.
